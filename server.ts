@@ -39,7 +39,7 @@ const defaultAllowedOrigins = [
 
 const allowedOrigins = (process.env.CORS_ORIGIN || defaultAllowedOrigins.join(','))
   .split(',')
-  .map((origin) => origin.trim().replace(/\\/$/, ''))
+  .map((origin) => origin.trim().replace(/\/$/, ''))
   .filter(Boolean);
 
 const corsOptions: cors.CorsOptions = {
