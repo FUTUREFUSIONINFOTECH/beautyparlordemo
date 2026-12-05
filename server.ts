@@ -1,4 +1,6 @@
+import 'dotenv/config';
 import express from 'express';
+import cors from 'cors';
 import path from 'path';
 import {fileURLToPath} from 'url';
 import {createServer as createViteServer} from 'vite';
@@ -26,6 +28,32 @@ import type {
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
+
+// CORS compares origins only (scheme + host + port).
+// Do not include the GitHub Pages repository path /beautyparlordemo/.
+const defaultAllowedOrigins = [
+  'http://localhost:5173',
+  'http://localhost:3000',
+  'https://futurefusioninfotech.github.io',
+];
+
+const allowedOrigins = (process.env.CORS_ORIGIN || defaultAllowedOrigins.join(','))
+  .split(',')
+  .map((origin) => origin.trim().replace(/\\/$/, ''))
+  .filter(Boolean);
+
+const corsOptions: cors.CorsOptions = {
+  origin(origin, callback) {
+    // Allow server-to-server, curl, Postman and same-origin requests with no Origin.
+    if (!origin || allowedOrigins.includes(origin)) {
+      return callback(null, true);
+    }
+    return callback(new Error(`CORS blocked for origin: ${origin}`));
+  },
+  methods: ['GET', 'HEAD', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  optionsSuccessStatus: 204,
+};
 
 const IMG_HERO = '/src/assets/images/hero_beauty_editorial_1796449600984.jpg';
 const IMG_SERUM = '/src/assets/images/prod_serum_vitamin_c_1796449600766.jpg';
@@ -1290,7 +1318,18 @@ function addNotification(
 
 async function startServer() {
   const app = express();
+
+  // Must be registered before API routes so browser preflight requests work.
+  app.use(cors(corsOptions));
   app.use(express.json({limit: '10mb'}));
+
+  app.get('/api/health', (_req, res) => {
+    res.json({
+      ok: true,
+      service: 'Velvet & Bloom API',
+      timestamp: nowIso(),
+    });
+  });
 
   // Full state snapshot
   app.get('/api/state', (_req, res) => {
@@ -2112,8 +2151,11 @@ async function startServer() {
   }
 
   const port = Number(process.env.PORT || 3000);
-  app.listen(port, 'localhost', () => {
-    console.log(`Velvet & Bloom running on http://localhost:${port}`);
+  const host = '0.0.0.0';
+
+  app.listen(port, host, () => {
+    console.log(`Velvet & Bloom API listening on ${host}:${port}`);
+    console.log(`Allowed CORS origins: ${allowedOrigins.join(', ')}`);
   });
 }
 

@@ -1,5 +1,5 @@
 import {useState} from 'react';
-import {Sparkles} from 'lucide-react';
+import {Sparkles} from 'lucide-react';\nimport {resolveImageUrl} from '../utils/imageUrl';
 
 interface ProductVisualProps {
   imageUrl?: string;
@@ -21,7 +21,7 @@ export function ProductVisual({
   if (imageUrl && !imgFailed) {
     return (
       <img
-        src={imageUrl}
+        src={resolvedImageUrl}
         alt={name}
         referrerPolicy="no-referrer"
         onError={() => setImgFailed(true)}

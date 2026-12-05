@@ -15,7 +15,7 @@ import {
   X,
 } from 'lucide-react';
 import type {DeviceMode, PortalRole} from '../types';
-import {ProductVisual} from './ProductVisual';
+import {ProductVisual} from './ProductVisual';\nimport {resolveImageUrl} from '../utils/imageUrl';
 
 interface DemoChapter {
   id: string;
@@ -462,7 +462,7 @@ export function DemoVideoModal({
               img.crossOrigin = 'anonymous';
               img.onload = () => resolve(img);
               img.onerror = () => resolve(null);
-              img.src = ch.imageUrl;
+              img.src = resolveImageUrl(ch.imageUrl) || ch.imageUrl;
             }),
         ),
       );

@@ -1,4 +1,5 @@
 import React, {createContext, useCallback, useContext, useEffect, useState} from 'react';
+import {apiUrl, readApiResponse} from '../utils/api';
 import type {
   EcosystemState,
   OrderStatus,
@@ -86,13 +87,17 @@ export function EcosystemProvider({children}: {children: React.ReactNode}) {
 
   const refreshState = useCallback(async () => {
     try {
-      const res = await fetch('/api/state');
-      if (!res.ok) throw new Error('Failed to load ecosystem data');
-      const data: EcosystemState = await res.json();
+      const res = await fetch(apiUrl('/api/state'), {
+        headers: {Accept: 'application/json'},
+      });
+      const data = await readApiResponse<EcosystemState>(res);
       setState(data);
       setError(null);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Connection error');
+      const detail = err instanceof Error ? err.message : 'Connection error';
+      setError(
+        `${detail}. Check VITE_API_BASE_URL and confirm that the backend is deployed and its /api/state route is reachable.`,
+      );
     } finally {
       setLoading(false);
     }
@@ -105,20 +110,16 @@ export function EcosystemProvider({children}: {children: React.ReactNode}) {
   const apiPost = useCallback(
     async <T = unknown,>(url: string, body?: unknown): Promise<T | null> => {
       try {
-        const res = await fetch(url, {
+        const res = await fetch(apiUrl(url), {
           method: 'POST',
           headers: {'Content-Type': 'application/json'},
           body: body ? JSON.stringify(body) : undefined,
         });
-        const data = await res.json();
-        if (!res.ok) {
-          notify(data.error || 'Request failed', 'error');
-          return null;
-        }
+        const data = await readApiResponse<T & {state?: EcosystemState}>(res);
         if (data.state) setState(data.state);
         return data as T;
-      } catch {
-        notify('Network error while updating server', 'error');
+      } catch (err) {
+        notify(err instanceof Error ? err.message : 'Network error while updating server', 'error');
         return null;
       }
     },
@@ -128,20 +129,16 @@ export function EcosystemProvider({children}: {children: React.ReactNode}) {
   const apiPatch = useCallback(
     async <T = unknown,>(url: string, body?: unknown): Promise<T | null> => {
       try {
-        const res = await fetch(url, {
+        const res = await fetch(apiUrl(url), {
           method: 'PATCH',
           headers: {'Content-Type': 'application/json'},
           body: body ? JSON.stringify(body) : undefined,
         });
-        const data = await res.json();
-        if (!res.ok) {
-          notify(data.error || 'Update failed', 'error');
-          return null;
-        }
+        const data = await readApiResponse<T & {state?: EcosystemState}>(res);
         if (data.state) setState(data.state);
         return data as T;
-      } catch {
-        notify('Network error while updating server', 'error');
+      } catch (err) {
+        notify(err instanceof Error ? err.message : 'Network error while updating server', 'error');
         return null;
       }
     },
@@ -149,9 +146,9 @@ export function EcosystemProvider({children}: {children: React.ReactNode}) {
   );
 
   const resetDemo = useCallback(async () => {
-    const res = await fetch('/api/reset', {method: 'POST'});
-    if (res.ok) {
-      const fresh: EcosystemState = await res.json();
+    const res = await fetch(apiUrl('/api/reset'), {method: 'POST'});
+    const fresh = await readApiResponse<EcosystemState>(res);
+    if (fresh) {
       setState(fresh);
       setCart([{productId: 'prd-101', quantity: 1}]);
       setActiveCustomerId('cus-1');
