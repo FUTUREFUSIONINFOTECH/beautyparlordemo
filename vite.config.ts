@@ -5,33 +5,41 @@ import fs from 'fs';
 import path from 'path';
 import { defineConfig } from 'vite';
 
+const rootDir = import.meta.dirname;
+
+const isGitHubPages = process.env.GITHUB_PAGES === 'true';
+
 export default defineConfig(() => {
   return {
-    // GitHub Pages repository base path
-    base: '/beautyparlordemo/',
+    // GitHub Pages: /beautyparlordemo/
+    // Render / Local: /
+    base: isGitHubPages ? '/beautyparlordemo/' : '/',
 
     plugins: [
       react(),
       tailwindcss(),
 
-      // Copies src/assets into dist/
+      // Copy unbundled source assets into dist
       {
         name: 'copy-unbundled-src-assets',
         apply: 'build',
-        closeBundle(error?: Error): void {
-          if (error) {
-            return;
-          }
 
-          const distDir = path.resolve(__dirname, 'dist');
-          const srcAssets = path.resolve(__dirname, 'src/assets');
+        closeBundle() {
+          const distDir = path.resolve(rootDir, 'dist');
+          const srcAssets = path.resolve(rootDir, 'src/assets');
           const distAssets = path.resolve(distDir, 'src/assets');
 
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
+            fs.mkdirSync(path.dirname(distAssets), {
+              recursive: true,
+            });
+
             fs.cpSync(srcAssets, distAssets, {
               recursive: true,
               force: true,
             });
+
+            console.log('Source assets copied to dist/src/assets');
           }
         },
       },
@@ -39,7 +47,7 @@ export default defineConfig(() => {
 
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        '@': rootDir,
       },
     },
 
