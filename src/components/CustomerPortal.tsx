@@ -79,6 +79,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
   } = useEcosystem();
 
   const [tab, setTab] = useState<CustomerTab>('home');
+  const [selectedTrackingOrderId, setSelectedTrackingOrderId] = useState<string | null>(null);
   const [homeFeedTab, setHomeFeedTab] = useState<HomeShowcaseTab>('featured');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('All');
@@ -1191,167 +1192,134 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
           </section>
         )}
 
-        {/* MY ORDERS & 9-STAGE TRACKING + RETURNS */}
+        {/* MY ORDERS — SUMMARY LIST AND DEDICATED TRACKING DETAIL */}
         {tab === 'orders' && (
-          <section className="space-y-6">
-            <div>
-              <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">My Orders & Live Tracking</h2>
-              <p className="text-xs text-[#78716C] mt-0.5">
-                9-stage fulfillment pipeline · Share your 4-digit OTP with the delivery partner on arrival
-              </p>
-            </div>
-
-            {customerOrders.length === 0 ? (
-              <div className="bg-white border border-[#E7E2DC] rounded-xl p-8 text-center">
-                <p className="text-sm font-medium">No orders placed yet</p>
-                <button
-                  type="button"
-                  onClick={() => setTab('shop')}
-                  className="mt-3 px-4 py-2 rounded-lg bg-[#881337] text-white text-xs font-medium cursor-pointer"
-                >
-                  Shop Beauty Products
-                </button>
-              </div>
-            ) : (
-              <div className="space-y-4">
-                {customerOrders.map((order) => {
-                  const currentStepIndex = ORDER_TRACKING_STEPS.indexOf(order.status);
-                  const existingReturn = customerReturns.find((r) => r.orderId === order.id);
-
-                  return (
-                    <div key={order.id} className="bg-white border border-[#E7E2DC] rounded-xl p-4 sm:p-5 space-y-4">
-                      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F1ECE6] pb-3">
-                        <div>
-                          <div className="flex items-center gap-2 text-xs text-[#78716C]">
-                            <span className="font-mono font-semibold text-[#1C1917]">{order.id}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>{new Date(order.createdAt).toLocaleDateString('en-IN')}</span>
-                            <span aria-hidden="true">·</span>
-                            <span>
-                              {order.paymentMethod} ({order.paymentStatus})
-                            </span>
-                          </div>
-                          <p className="text-sm font-semibold text-[#881337] mt-1">Status: {order.status}</p>
-                        </div>
-
-                        <div className="text-right tabular-nums">
-                          <p className="text-base font-semibold text-[#1C1917]">
-                            ₹{order.totalAmount.toLocaleString('en-IN')}
-                          </p>
-                          <p className="text-[11px] font-mono text-[#57534E]">
-                            Delivery OTP: <strong className="text-[#1C1917]">{order.deliveryOtp}</strong>
-                          </p>
-                        </div>
+          <section className="space-y-5">
+            {selectedTrackingOrderId ? (() => {
+              const order = customerOrders.find((item) => item.id === selectedTrackingOrderId);
+              if (!order) {
+                return (
+                  <div className="rounded-2xl border border-[#E7E2DC] bg-white p-6">
+                    <button type="button" onClick={() => setSelectedTrackingOrderId(null)} className="text-sm font-semibold text-[#881337]">← Back to my orders</button>
+                    <p className="mt-4 text-sm text-[#78716C]">This order could not be found.</p>
+                  </div>
+                );
+              }
+              const currentStepIndex = ORDER_TRACKING_STEPS.indexOf(order.status);
+              const existingReturn = customerReturns.find((item) => item.orderId === order.id);
+              return (
+                <div className="space-y-4">
+                  <button type="button" onClick={() => setSelectedTrackingOrderId(null)} className="inline-flex items-center gap-2 text-sm font-semibold text-[#881337] hover:text-[#5F102D] cursor-pointer">
+                    <ChevronRight className="w-4 h-4 rotate-180" /> Back to my orders
+                  </button>
+                  <div className="rounded-2xl border border-[#E7E2DC] bg-white p-4 sm:p-6 space-y-5">
+                    <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F1ECE6] pb-4">
+                      <div className="min-w-0">
+                        <p className="text-[10px] uppercase tracking-[0.16em] text-[#881337] font-semibold">Order tracking</p>
+                        <h2 className="font-serif text-2xl font-semibold mt-1">{order.id}</h2>
+                        <p className="text-xs text-[#78716C] mt-1">Placed on {new Date(order.createdAt).toLocaleDateString('en-IN')}</p>
                       </div>
-
-                      {/* Order Items */}
-                      <div className="space-y-2">
-                        {order.items.map((item) => (
-                          <div key={item.productId} className="flex items-center justify-between gap-3 text-xs">
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div className="w-11 h-11 rounded-lg overflow-hidden bg-[#F4F0EB] shrink-0">
-                                <ProductVisual imageUrl={item.imageUrl} name={item.productName} className="w-full h-full" />
-                              </div>
-                              <div className="min-w-0">
-                                <p className="font-medium text-[#1C1917] truncate">{item.productName}</p>
-                                <p className="text-[#78716C] truncate">
-                                  Qty {item.quantity} · {item.sellerName}
-                                </p>
-                              </div>
-                            </div>
-                            <span className="font-mono font-medium shrink-0">
-                              ₹{item.lineTotal.toLocaleString('en-IN')}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-
-                      {/* Responsive 9-stage order timeline */}
-                      {order.status !== 'Cancelled' && (
-                        <section className="w-full min-w-0 rounded-2xl border border-[#EFE7E1] bg-[#FCFAF8] p-3 sm:p-5 space-y-4">
-                          <div className="flex flex-wrap items-center justify-between gap-2">
-                            <div>
-                              <p className="text-sm font-semibold text-[#1C1917]">Order journey</p>
-                              <p className="text-[11px] text-[#78716C] mt-0.5">Track each step from confirmation to delivery</p>
-                            </div>
-                            <span className="inline-flex items-center rounded-full bg-[#FCE7EF] px-3 py-1 text-[10px] font-semibold text-[#881337]">
-                              {currentStepIndex >= 0 ? `${currentStepIndex + 1} of ${ORDER_TRACKING_STEPS.length} stages` : 'Processing'}
-                            </span>
-                          </div>
-                          <ol className="grid grid-cols-1 min-[520px]:grid-cols-2 xl:grid-cols-3 gap-2.5 w-full min-w-0">
-                            {ORDER_TRACKING_STEPS.map((step, idx) => {
-                              const done = currentStepIndex >= idx;
-                              const current = currentStepIndex === idx;
-                              return (
-                                <li key={step} className={`flex w-full min-w-0 items-center gap-3 rounded-xl border p-3 ${
-                                  current ? 'border-[#881337] bg-white shadow-sm' : done ? 'border-[#E9D3DC] bg-white' : 'border-[#EEE9E4] bg-[#F8F5F2]'
-                                }`}>
-                                  <span className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-semibold ${
-                                    done ? 'bg-[#881337] text-white' : 'bg-[#EAE4DE] text-[#78716C]'
-                                  }`}>
-                                    {done ? <Check className="w-4 h-4" /> : idx + 1}
-                                  </span>
-                                  <span className="min-w-0 flex-1">
-                                    <span className={`block text-xs font-semibold leading-snug ${done ? 'text-[#1C1917]' : 'text-[#8B8580]'}`}>{step}</span>
-                                    <span className={`block text-[10px] mt-0.5 ${current ? 'text-[#881337] font-semibold' : done ? 'text-[#78716C]' : 'text-[#A8A29E]'}`}>
-                                      {current ? 'Current stage' : done ? 'Completed' : 'Upcoming'}
-                                    </span>
-                                  </span>
-                                  {current && <span className="w-2 h-2 rounded-full bg-[#881337] shrink-0" />}
-                                </li>
-                              );
-                            })}
-                          </ol>
-                        </section>
-                      )}
-
-                      {/* Actions */}
-                      <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-[#F1ECE6] text-xs">
-                        <div className="text-[#57534E]">
-                          {order.deliveryPartnerName ? (
-                            <span>
-                              Partner: <strong className="text-[#1C1917]">{order.deliveryPartnerName}</strong> ·{' '}
-                              {order.deliveryPartnerType} ({order.deliveryPartnerPhone})
-                            </span>
-                          ) : (
-                            <span>Awaiting delivery partner assignment</span>
-                          )}
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          {order.status === 'Order Placed' && (
-                            <button
-                              type="button"
-                              onClick={() => updateOrderStatus(order.id, 'Cancelled', customer.name, 'customer')}
-                              className="px-3 py-1.5 rounded-lg border border-[#FCA5A5] text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer"
-                            >
-                              Cancel Order
-                            </button>
-                          )}
-
-                          {order.status === 'Delivered' && !existingReturn && (
-                            <button
-                              type="button"
-                              onClick={() => setReturnOrder(order)}
-                              className="px-3 py-1.5 rounded-lg border border-[#D6CFC7] text-xs font-medium text-[#1C1917] hover:border-[#881337] hover:text-[#881337] flex items-center gap-1.5 cursor-pointer"
-                            >
-                              <RotateCcw className="w-3.5 h-3.5" />
-                              <span>Return / Exchange</span>
-                            </button>
-                          )}
-
-                          {existingReturn && (
-                            <span className="text-xs font-medium text-[#881337]">
-                              {existingReturn.requestType} {existingReturn.id}: {existingReturn.status} · Refund:{' '}
-                              {existingReturn.refundStatus}
-                            </span>
-                          )}
-                        </div>
-                      </div>
+                      <span className="rounded-full bg-[#FCE7EF] px-3 py-1.5 text-xs font-semibold text-[#881337]">{order.status}</span>
                     </div>
-                  );
-                })}
-              </div>
+
+                    <div className="grid grid-cols-2 gap-3">
+                      <div className="rounded-xl bg-[#FAF8F6] p-3"><p className="text-[10px] uppercase tracking-wider text-[#8B8580]">Order total</p><p className="mt-1 text-base font-bold">₹{order.totalAmount.toLocaleString('en-IN')}</p></div>
+                      <div className="rounded-xl bg-[#FAF8F6] p-3"><p className="text-[10px] uppercase tracking-wider text-[#8B8580]">Payment</p><p className="mt-1 text-sm font-semibold break-words">{order.paymentMethod}</p><p className="text-[10px] text-[#78716C]">{order.paymentStatus}</p></div>
+                    </div>
+
+                    <section className="rounded-2xl border border-[#EFE7E1] bg-[#FCFAF8] p-4 sm:p-5 space-y-4">
+                      <div className="flex items-center justify-between gap-2">
+                        <div><h3 className="text-base font-semibold">Delivery journey</h3><p className="text-xs text-[#78716C] mt-0.5">Your order progress, step by step</p></div>
+                        {order.status !== 'Cancelled' && <span className="rounded-full bg-[#FCE7EF] px-3 py-1 text-[10px] font-semibold text-[#881337]">{currentStepIndex >= 0 ? `${currentStepIndex + 1}/${ORDER_TRACKING_STEPS.length} completed` : 'Processing'}</span>}
+                      </div>
+                      {order.status === 'Cancelled' ? (
+                        <p className="rounded-xl bg-white p-4 text-sm font-semibold text-red-700">This order has been cancelled.</p>
+                      ) : (
+                        <ol className="space-y-3">
+                          {ORDER_TRACKING_STEPS.map((step, idx) => {
+                            const done = currentStepIndex >= idx;
+                            const current = currentStepIndex === idx;
+                            return (
+                              <li key={step} className={`relative flex items-start gap-3 rounded-xl border p-3 ${current ? 'border-[#881337] bg-white shadow-sm' : done ? 'border-[#E9D3DC] bg-white' : 'border-[#EEE9E4] bg-white/60'}`}>
+                                <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${done ? 'bg-[#881337] text-white' : 'bg-[#EAE4DE] text-[#78716C]'}`}>{done ? <Check className="h-4 w-4" /> : idx + 1}</span>
+                                <span className="min-w-0 flex-1"><span className={`block text-sm font-semibold leading-snug ${done ? 'text-[#1C1917]' : 'text-[#8B8580]'}`}>{step}</span><span className={`mt-1 block text-xs ${current ? 'font-semibold text-[#881337]' : done ? 'text-[#78716C]' : 'text-[#A8A29E]'}`}>{current ? 'Current stage' : done ? 'Completed' : 'Upcoming'}</span></span>
+                                {current && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#881337]" />}
+                              </li>
+                            );
+                          })}
+                        </ol>
+                      )}
+                    </section>
+
+                    <section className="space-y-3">
+                      <h3 className="font-semibold text-sm">Items in this order</h3>
+                      {order.items.map((item) => (
+                        <div key={item.productId} className="flex items-center gap-3 rounded-xl border border-[#F0EBE6] p-3">
+                          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F4F0EB]"><ProductVisual imageUrl={item.imageUrl} name={item.productName} className="h-full w-full" /></div>
+                          <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{item.productName}</p><p className="mt-0.5 text-xs text-[#78716C]">Qty {item.quantity} · {item.sellerName}</p></div>
+                          <p className="shrink-0 text-sm font-semibold">₹{item.lineTotal.toLocaleString('en-IN')}</p>
+                        </div>
+                      ))}
+                    </section>
+
+                    <section className="rounded-xl bg-[#FAF8F6] p-4 space-y-2">
+                      <h3 className="text-sm font-semibold">Delivery information</h3>
+                      {order.deliveryPartnerName ? <p className="text-sm text-[#57534E]">Partner: <strong className="text-[#1C1917]">{order.deliveryPartnerName}</strong><br />{order.deliveryPartnerType} · {order.deliveryPartnerPhone}</p> : <p className="text-sm text-[#78716C]">Delivery partner assignment is pending.</p>}
+                      {order.status === 'Out for Delivery' && <p className="text-sm text-[#57534E]">Delivery OTP: <strong className="font-mono text-[#881337]">{order.deliveryOtp}</strong></p>}
+                    </section>
+
+                    {existingReturn && <p className="rounded-xl bg-[#FCE7EF] p-3 text-xs font-medium text-[#881337]">{existingReturn.requestType} {existingReturn.id}: {existingReturn.status} · Refund: {existingReturn.refundStatus}</p>}
+                    {order.status === 'Delivered' && !existingReturn && <button type="button" onClick={() => setReturnOrder(order)} className="w-full rounded-xl border border-[#D6CFC7] px-4 py-3 text-sm font-semibold text-[#881337] hover:border-[#881337] cursor-pointer"><RotateCcw className="mr-2 inline h-4 w-4" /> Return / Exchange</button>}
+                  </div>
+                </div>
+              );
+            })() : (
+              <>
+                <div>
+                  <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">My Orders</h2>
+                  <p className="mt-1 text-xs text-[#78716C]">View your purchases and open an order to see its delivery progress.</p>
+                </div>
+                {customerOrders.length === 0 ? (
+                  <div className="rounded-xl border border-[#E7E2DC] bg-white p-8 text-center">
+                    <Package className="mx-auto h-9 w-9 text-[#B76E79]" />
+                    <p className="mt-3 text-sm font-medium">No orders placed yet</p>
+                    <button type="button" onClick={() => setTab('shop')} className="mt-3 rounded-lg bg-[#881337] px-4 py-2 text-xs font-medium text-white cursor-pointer">Shop Beauty Products</button>
+                  </div>
+                ) : (
+                  <div className="space-y-3">
+                    {customerOrders.map((order) => {
+                      const existingReturn = customerReturns.find((item) => item.orderId === order.id);
+                      return (
+                        <article key={order.id} className="rounded-2xl border border-[#E7E2DC] bg-white p-4 sm:p-5 space-y-3">
+                          <div className="flex items-start justify-between gap-3">
+                            <div className="min-w-0"><p className="font-mono text-xs font-semibold text-[#1C1917]">{order.id}</p><p className="mt-1 text-[11px] text-[#78716C]">{new Date(order.createdAt).toLocaleDateString('en-IN')} · {order.items.length} item(s)</p></div>
+                            <span className="shrink-0 rounded-full bg-[#FCE7EF] px-3 py-1 text-[10px] font-semibold text-[#881337]">{order.status}</span>
+                          </div>
+                          <div className="space-y-2">
+                            {order.items.slice(0, 2).map((item) => (
+                              <div key={item.productId} className="flex items-center gap-3">
+                                <div className="h-12 w-12 shrink-0 overflow-hidden rounded-lg bg-[#F4F0EB]"><ProductVisual imageUrl={item.imageUrl} name={item.productName} className="h-full w-full" /></div>
+                                <div className="min-w-0 flex-1"><p className="truncate text-xs font-semibold">{item.productName}</p><p className="text-[10px] text-[#78716C]">Qty {item.quantity}</p></div>
+                                <p className="shrink-0 text-xs font-semibold">₹{item.lineTotal.toLocaleString('en-IN')}</p>
+                              </div>
+                            ))}
+                            {order.items.length > 2 && <p className="text-[11px] text-[#78716C]">+{order.items.length - 2} more item(s)</p>}
+                          </div>
+                          <div className="flex items-center justify-between gap-3 border-t border-[#F1ECE6] pt-3">
+                            <div><p className="text-[10px] text-[#78716C]">Order total</p><p className="text-base font-bold">₹{order.totalAmount.toLocaleString('en-IN')}</p></div>
+                            <button type="button" onClick={() => setSelectedTrackingOrderId(order.id)} className="inline-flex min-h-10 items-center gap-2 rounded-lg bg-[#881337] px-4 py-2 text-xs font-semibold text-white hover:bg-[#6F1233] cursor-pointer">Track order <ChevronRight className="h-4 w-4" /></button>
+                          </div>
+                          <div className="flex flex-wrap gap-2">
+                            {order.status === 'Order Placed' && <button type="button" onClick={() => updateOrderStatus(order.id, 'Cancelled', customer.name, 'customer')} className="rounded-lg border border-[#FCA5A5] px-3 py-2 text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer">Cancel order</button>}
+                            {order.status === 'Delivered' && !existingReturn && <button type="button" onClick={() => setReturnOrder(order)} className="rounded-lg border border-[#D6CFC7] px-3 py-2 text-xs font-medium text-[#57534E] hover:border-[#881337] cursor-pointer">Return / Exchange</button>}
+                            {existingReturn && <span className="self-center text-[11px] font-medium text-[#881337]">{existingReturn.requestType} request: {existingReturn.status}</span>}
+                          </div>
+                        </article>
+                      );
+                    })}
+                  </div>
+                )}
+              </>
             )}
           </section>
         )}
