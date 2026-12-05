@@ -15,7 +15,8 @@ import {
   X,
 } from 'lucide-react';
 import type {DeviceMode, PortalRole} from '../types';
-import {ProductVisual} from './ProductVisual';\nimport {resolveImageUrl} from '../utils/imageUrl';
+import {ProductVisual} from './ProductVisual';
+import {resolveImageUrl} from '../utils/imageUrl';
 
 interface DemoChapter {
   id: string;

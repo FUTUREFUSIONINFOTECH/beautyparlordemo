@@ -1,5 +1,6 @@
 import {useState} from 'react';
-import {Sparkles} from 'lucide-react';\nimport {resolveImageUrl} from '../utils/imageUrl';
+import {Sparkles} from 'lucide-react';
+import {resolveImageUrl} from '../utils/imageUrl';
 
 interface ProductVisualProps {
   imageUrl?: string;

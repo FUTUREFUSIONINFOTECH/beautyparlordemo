@@ -3,7 +3,9 @@
  * environment (for example: https://your-api.example.com).
  * Leave it empty for local development when Vite proxies /api to Express.
  */
-export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL || '').replace(/\\/+$/, '');
+export const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || ''
+).replace(/\/+$/, '');
 
 export function apiUrl(path: string): string {
   const normalizedPath = path.startsWith('/') ? path : `/${path}`;

@@ -1,36 +1,26 @@
-import {API_BASE_URL} from './api';
+const API_BASE_URL = (
+  import.meta.env.VITE_API_BASE_URL || ''
+).replace(/\/+$/, '');
 
-// Vite rewrites these imported files to their final hashed production URLs.
-// This keeps local generated images working after deployment under /beautyparlordemo/.
-const bundledImages = import.meta.glob('../assets/images/*', {
-  eager: true,
-  query: '?url',
-  import: 'default',
-}) as Record<string, string>;
+export function resolveImageUrl(value?: string | null): string {
+  if (!value) return '';
 
-const bundledImageByName = new Map(
-  Object.entries(bundledImages).map(([path, url]) => [
-    path.split('/').pop()?.toLowerCase() || '',
-    url,
-  ]),
-);
-
-export function resolveImageUrl(value?: string | null): string | undefined {
-  if (!value) return undefined;
   const raw = value.trim();
-  if (!raw) return undefined;
 
-  // Keep absolute, data and blob URLs unchanged.
-  if (/^(https?:)?\\/\\//i.test(raw) || /^(data|blob):/i.test(raw)) return raw;
+  if (!raw) return '';
 
-  // Resolve source image paths against Vite's bundled assets. This covers
-  // legacy values such as /src/assets/images/product.jpg returned by the API.
-  const withoutQuery = raw.split(/[?#]/, 1)[0];
-  const filename = decodeURIComponent(withoutQuery.split('/').pop() || '').toLowerCase();
-  const bundled = bundledImageByName.get(filename);
-  if (bundled) return bundled;
+  // External URLs, Base64 and Blob URLs
+  if (/^(https?:)?\/\//i.test(raw) || /^(data|blob):/i.test(raw)) {
+    return raw;
+  }
 
-  // Uploaded images (e.g. /uploads/products/abc.jpg) must be served by Express.
-  const normalized = raw.startsWith('/') ? raw : `/${raw}`;
-  return API_BASE_URL ? `${API_BASE_URL}${normalized}` : normalized;
+  // Remove leading slash
+  const relativePath = raw.replace(/^\/+/, '');
+
+  // Use backend for uploaded images/API assets
+  if (API_BASE_URL) {
+    return `${API_BASE_URL}/${relativePath}`;
+  }
+
+  return `/${relativePath}`;
 }
