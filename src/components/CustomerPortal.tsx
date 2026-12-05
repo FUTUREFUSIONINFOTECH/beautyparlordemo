@@ -1361,7 +1361,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
           <section className="w-full min-w-0 space-y-5 sm:space-y-6">
             <header className="w-full min-w-0 rounded-2xl bg-white border border-[#E7E2DC] overflow-hidden">
               <div className="h-2 bg-gradient-to-r from-[#881337] via-[#B76E79] to-[#E8C9CF]" />
-              <div className="w-full min-w-0 p-4 sm:p-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
+              <div className={`w-full min-w-0 p-4 sm:p-6 flex flex-col items-start gap-4 ${isMobile ? '' : 'sm:flex-row sm:items-center'}`}>
                 <div className="w-16 h-16 rounded-2xl bg-[#F8E9ED] border border-[#EAD3DA] flex items-center justify-center shrink-0">
                   <User className="w-8 h-8 text-[#881337]" />
                 </div>
@@ -1374,7 +1374,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
                     <span className="inline-flex items-center rounded-full bg-[#F7F3EF] px-2.5 py-1 text-[10px] font-medium text-[#6B625B]">Member since {new Date(customer.joinedAt).toLocaleDateString('en-IN', {month:'short', year:'numeric'})}</span>
                   </div>
                 </div>
-                <div className="w-full sm:w-auto flex flex-col min-[380px]:flex-row flex-wrap gap-2 sm:justify-end">
+                <div className={`w-full sm:w-auto flex flex-col gap-2 ${isMobile ? '' : 'sm:flex-row sm:flex-wrap sm:justify-end'}`}>
                   <button type="button" onClick={() => { setProfName(customer.name); setProfMobile(customer.mobile); setProfEmail(customer.email); setEditingProfile(!editingProfile); }} className="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl border border-[#D6CFC7] text-xs font-semibold text-[#1C1917] hover:border-[#881337] flex items-center gap-2 cursor-pointer">
                     <Edit3 className="w-3.5 h-3.5" /> Edit profile
                   </button>
@@ -1385,9 +1385,9 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
               </div>
             </header>
 
-            <div className="w-full min-w-0 grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
+            <div className={`w-full min-w-0 grid gap-4 sm:gap-5 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 xl:grid-cols-12'}`}>
               {/* Personal information and address book */}
-              <div className="xl:col-span-7 space-y-5 min-w-0">
+              <div className={`space-y-5 min-w-0 ${isMobile ? 'w-full' : 'xl:col-span-7'}`}>
                 <section className="bg-white border border-[#E7E2DC] rounded-2xl p-4 sm:p-5 space-y-4">
                   <div className="flex items-center justify-between gap-3">
                     <div><h3 className="font-serif text-lg font-semibold text-[#1C1917]">Personal information</h3><p className="text-[11px] text-[#78716C] mt-0.5">Your registered contact details</p></div>
@@ -1396,31 +1396,31 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
                   {editingProfile && (
                     <form onSubmit={handleSaveProfile} className="rounded-xl border border-[#E7E2DC] bg-[#FCFAF8] p-3 sm:p-4 space-y-3">
                       <div><label className="block text-[11px] font-medium text-[#57534E] mb-1">Full name</label><input type="text" required value={profName} onChange={(e) => setProfName(e.target.value)} placeholder="Full Name" className="w-full px-3 py-2.5 bg-white border border-[#D6CFC7] rounded-lg text-sm focus:outline-none focus:border-[#881337]" /></div>
-                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      <div className={`grid grid-cols-1 gap-3 ${isMobile ? '' : 'sm:grid-cols-2'}`}>
                         <div><label className="block text-[11px] font-medium text-[#57534E] mb-1">Mobile number</label><input type="tel" value={profMobile} onChange={(e) => setProfMobile(e.target.value)} placeholder="Mobile" className="w-full px-3 py-2.5 bg-white border border-[#D6CFC7] rounded-lg text-sm focus:outline-none focus:border-[#881337]" /></div>
                         <div><label className="block text-[11px] font-medium text-[#57534E] mb-1">Email address</label><input type="email" value={profEmail} onChange={(e) => setProfEmail(e.target.value)} placeholder="Email" className="w-full px-3 py-2.5 bg-white border border-[#D6CFC7] rounded-lg text-sm focus:outline-none focus:border-[#881337]" /></div>
                       </div>
                       <div className="flex justify-end gap-2"><button type="button" onClick={() => setEditingProfile(false)} className="px-3 py-2 text-xs text-[#78716C] cursor-pointer">Cancel</button><button type="submit" className="px-4 py-2 rounded-lg bg-[#881337] text-white text-xs font-semibold cursor-pointer">Save changes</button></div>
                     </form>
                   )}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div className="rounded-xl bg-[#FAF8F6] border border-[#F0EBE6] p-3"><p className="text-[10px] uppercase tracking-wider text-[#8B8580]">Full name</p><p className="text-sm font-semibold text-[#1C1917] mt-1 break-words">{customer.name}</p></div>
-                    <div className="rounded-xl bg-[#FAF8F6] border border-[#F0EBE6] p-3"><p className="text-[10px] uppercase tracking-wider text-[#8B8580]">Mobile number</p><p className="text-sm font-semibold text-[#1C1917] mt-1 break-words">{customer.mobile}</p></div>
-                    <div className="rounded-xl bg-[#FAF8F6] border border-[#F0EBE6] p-3 sm:col-span-2"><p className="text-[10px] uppercase tracking-wider text-[#8B8580]">Email address</p><p className="text-sm font-semibold text-[#1C1917] mt-1 break-all">{customer.email}</p></div>
+                  <div className={`grid grid-cols-1 gap-3 ${isMobile ? '' : 'sm:grid-cols-2'}`}>
+                    <div className="rounded-xl bg-[#FAF8F6] border border-[#F0EBE6] p-3"><p className="text-[10px] uppercase tracking-wider text-[#8B8580]">Full name</p><p className="text-sm font-semibold text-[#1C1917] mt-1 break-words [overflow-wrap:anywhere]">{customer.name}</p></div>
+                    <div className="rounded-xl bg-[#FAF8F6] border border-[#F0EBE6] p-3"><p className="text-[10px] uppercase tracking-wider text-[#8B8580]">Mobile number</p><p className="text-sm font-semibold text-[#1C1917] mt-1 break-words [overflow-wrap:anywhere]">{customer.mobile}</p></div>
+                    <div className="rounded-xl bg-[#FAF8F6] border border-[#F0EBE6] p-3 sm:col-span-2"><p className="text-[10px] uppercase tracking-wider text-[#8B8580]">Email address</p><p className="text-sm font-semibold text-[#1C1917] mt-1 break-words [overflow-wrap:anywhere]">{customer.email}</p></div>
                   </div>
-                  <div className="pt-3 border-t border-[#F1ECE6] flex flex-col sm:flex-row sm:items-center gap-2 sm:justify-between"><label htmlFor="customer-account-switch" className="text-xs font-medium text-[#57534E]">Switch demo customer</label><select id="customer-account-switch" value={customer.id} onChange={(e) => setActiveCustomerId(e.target.value)} className="w-full sm:w-auto max-w-full px-3 py-2 bg-white border border-[#D6CFC7] rounded-lg text-xs">{state.customers.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.mobile})</option>)}</select></div>
+                  <div className={`pt-3 border-t border-[#F1ECE6] flex flex-col gap-2 ${isMobile ? '' : 'sm:flex-row sm:items-center sm:justify-between'}`}><label htmlFor="customer-account-switch" className="text-xs font-medium text-[#57534E]">Switch demo customer</label><select id="customer-account-switch" value={customer.id} onChange={(e) => setActiveCustomerId(e.target.value)} className="w-full sm:w-auto max-w-full px-3 py-2 bg-white border border-[#D6CFC7] rounded-lg text-xs">{state.customers.map((c) => <option key={c.id} value={c.id}>{c.name} ({c.mobile})</option>)}</select></div>
                 </section>
 
                 <section className="bg-white border border-[#E7E2DC] rounded-2xl p-4 sm:p-5 space-y-4">
                   <div className="flex items-center justify-between gap-3"><div><h3 className="font-serif text-lg font-semibold text-[#1C1917]">Delivery addresses</h3><p className="text-[11px] text-[#78716C] mt-0.5">Choose and maintain your saved locations</p></div><button type="button" onClick={() => { setEditingAddressId(null); setNewAddrLine(''); setShowAddressForm(!showAddressForm); }} className="px-3 py-2 rounded-lg bg-[#881337] text-white text-[11px] font-semibold whitespace-nowrap cursor-pointer">+ Add address</button></div>
                   {showAddressForm && (
                     <form onSubmit={handleSaveAddress} className="p-3 sm:p-4 bg-[#FCFAF8] rounded-xl space-y-3 border border-[#E7E2DC]">
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2"><input type="text" placeholder="Label (Home/Work)" value={newAddrLabel} onChange={(e) => setNewAddrLabel(e.target.value)} className="min-w-0 px-3 py-2.5 bg-white border border-[#D6CFC7] rounded-lg text-xs" /><input type="text" placeholder="City" value={newAddrCity} onChange={(e) => setNewAddrCity(e.target.value)} className="min-w-0 px-3 py-2.5 bg-white border border-[#D6CFC7] rounded-lg text-xs" /><input type="text" placeholder="Postal Code" value={newAddrPin} onChange={(e) => setNewAddrPin(e.target.value)} className="min-w-0 px-3 py-2.5 bg-white border border-[#D6CFC7] rounded-lg text-xs" /></div>
+                      <div className={`grid grid-cols-1 gap-2 ${isMobile ? '' : 'sm:grid-cols-3'}`}><input type="text" placeholder="Label (Home/Work)" value={newAddrLabel} onChange={(e) => setNewAddrLabel(e.target.value)} className="min-w-0 px-3 py-2.5 bg-white border border-[#D6CFC7] rounded-lg text-xs" /><input type="text" placeholder="City" value={newAddrCity} onChange={(e) => setNewAddrCity(e.target.value)} className="min-w-0 px-3 py-2.5 bg-white border border-[#D6CFC7] rounded-lg text-xs" /><input type="text" placeholder="Postal Code" value={newAddrPin} onChange={(e) => setNewAddrPin(e.target.value)} className="min-w-0 px-3 py-2.5 bg-white border border-[#D6CFC7] rounded-lg text-xs" /></div>
                       <input type="text" required placeholder="Street Address" value={newAddrLine} onChange={(e) => setNewAddrLine(e.target.value)} className="w-full px-3 py-2.5 bg-white border border-[#D6CFC7] rounded-lg text-xs" />
                       <div className="flex justify-end gap-2"><button type="button" onClick={() => setShowAddressForm(false)} className="px-3 py-2 text-xs text-[#78716C] cursor-pointer">Cancel</button><button type="submit" className="px-4 py-2 rounded-lg bg-[#1C1917] text-white text-xs font-semibold cursor-pointer">{editingAddressId ? 'Update address' : 'Save address'}</button></div>
                     </form>
                   )}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                  <div className={`grid grid-cols-1 gap-3 ${isMobile ? '' : 'sm:grid-cols-2'}`}>
                     {customer.addresses.map((addr) => (
                       <article key={addr.id} className="rounded-xl border border-[#E7E2DC] p-3.5 flex flex-col gap-3">
                         <div className="flex items-start justify-between gap-2"><div className="flex items-center gap-2 min-w-0"><span className="w-8 h-8 rounded-lg bg-[#F8E9ED] text-[#881337] flex items-center justify-center shrink-0"><MapPin className="w-4 h-4" /></span><div className="min-w-0"><p className="text-xs font-semibold text-[#1C1917]">{addr.label}</p><p className="text-[10px] text-[#78716C] truncate">{addr.recipientName}</p></div></div>{addr.isDefault && <span className="text-[9px] font-semibold text-[#881337] bg-[#FCE7EF] px-2 py-1 rounded-full shrink-0">Default</span>}</div>
@@ -1433,7 +1433,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
               </div>
 
               {/* Support and account actions */}
-              <aside className="xl:col-span-5 space-y-5 min-w-0">
+              <aside className={`space-y-5 min-w-0 ${isMobile ? 'w-full' : 'xl:col-span-5'}`}>
                 <section className="bg-white border border-[#E7E2DC] rounded-2xl p-4 sm:p-5 space-y-4">
                   <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl bg-[#F8E9ED] text-[#881337] flex items-center justify-center"><LifeBuoy className="w-5 h-5" /></span><div><h3 className="font-serif text-lg font-semibold text-[#1C1917]">Customer care</h3><p className="text-[11px] text-[#78716C]">We are here to help with your orders</p></div></div>
                   <button type="button" onClick={() => setAuthModal('forgot')} className="w-full p-3 rounded-xl border border-[#E7E2DC] flex items-center justify-between text-left hover:border-[#881337] cursor-pointer"><span className="flex items-center gap-2 text-xs font-medium"><KeyRound className="w-4 h-4 text-[#881337]" /> Reset password</span><ChevronRight className="w-4 h-4 text-[#A8A29E]" /></button>
