@@ -517,7 +517,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
 
   return (
     <div
-      className={`min-h-full bg-[#FAF8F6] text-[#1C1917] flex flex-col ${
+      className={`min-h-full w-full min-w-0 bg-[#FAF8F6] text-[#1C1917] flex flex-col ${
         isMobile ? 'pb-16 overflow-y-auto device-scroll h-full' : ''
       }`}
     >
@@ -624,8 +624,8 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
 
       {/* MAIN CONTENT */}
       <main
-        className={`flex-1 ${
-          isMobile ? 'px-4 py-4 space-y-6' : 'max-w-[1220px] w-full mx-auto px-8 py-7 space-y-9'
+        className={`flex-1 w-full min-w-0 mx-auto ${
+          isMobile ? 'px-3 py-4 space-y-6 sm:px-4' : 'max-w-[1220px] px-8 py-7 space-y-9'
         }`}
       >
         {/* Notifications Drawer */}
@@ -1268,7 +1268,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
 
                       {/* Responsive 9-stage order timeline */}
                       {order.status !== 'Cancelled' && (
-                        <section className="rounded-2xl border border-[#EFE7E1] bg-[#FCFAF8] p-4 sm:p-5 space-y-4">
+                        <section className="w-full min-w-0 rounded-2xl border border-[#EFE7E1] bg-[#FCFAF8] p-3 sm:p-5 space-y-4">
                           <div className="flex flex-wrap items-center justify-between gap-2">
                             <div>
                               <p className="text-sm font-semibold text-[#1C1917]">Order journey</p>
@@ -1278,12 +1278,12 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
                               {currentStepIndex >= 0 ? `${currentStepIndex + 1} of ${ORDER_TRACKING_STEPS.length} stages` : 'Processing'}
                             </span>
                           </div>
-                          <ol className={`grid gap-2.5 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'}`}>
+                          <ol className="grid grid-cols-1 min-[520px]:grid-cols-2 xl:grid-cols-3 gap-2.5 w-full min-w-0">
                             {ORDER_TRACKING_STEPS.map((step, idx) => {
                               const done = currentStepIndex >= idx;
                               const current = currentStepIndex === idx;
                               return (
-                                <li key={step} className={`flex items-center gap-3 rounded-xl border p-3 min-w-0 ${
+                                <li key={step} className={`flex w-full min-w-0 items-center gap-3 rounded-xl border p-3 ${
                                   current ? 'border-[#881337] bg-white shadow-sm' : done ? 'border-[#E9D3DC] bg-white' : 'border-[#EEE9E4] bg-[#F8F5F2]'
                                 }`}>
                                   <span className={`w-8 h-8 rounded-full shrink-0 flex items-center justify-center text-xs font-semibold ${
@@ -1358,14 +1358,14 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
 
         {/* PROFILE, AUTH, ADDRESSES & SUPPORT */}
         {tab === 'profile' && (
-          <section className="space-y-5 sm:space-y-6">
-            <header className="rounded-2xl bg-white border border-[#E7E2DC] overflow-hidden">
+          <section className="w-full min-w-0 space-y-5 sm:space-y-6">
+            <header className="w-full min-w-0 rounded-2xl bg-white border border-[#E7E2DC] overflow-hidden">
               <div className="h-2 bg-gradient-to-r from-[#881337] via-[#B76E79] to-[#E8C9CF]" />
-              <div className={`p-4 sm:p-6 flex gap-4 ${isMobile ? 'flex-col items-stretch' : 'flex-col sm:flex-row sm:items-center'}`}>
+              <div className="w-full min-w-0 p-4 sm:p-6 flex flex-col items-start gap-4 sm:flex-row sm:items-center">
                 <div className="w-16 h-16 rounded-2xl bg-[#F8E9ED] border border-[#EAD3DA] flex items-center justify-center shrink-0">
                   <User className="w-8 h-8 text-[#881337]" />
                 </div>
-                <div className="min-w-0 flex-1">
+                <div className="w-full min-w-0 flex-1">
                   <p className="text-[10px] uppercase tracking-[0.18em] font-semibold text-[#881337]">My account</p>
                   <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1C1917] mt-1">Hello, {customer.name.split(' ')[0]}</h2>
                   <p className="text-xs text-[#78716C] mt-1 break-words">Manage your personal details, delivery addresses and support requests.</p>
@@ -1374,18 +1374,18 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
                     <span className="inline-flex items-center rounded-full bg-[#F7F3EF] px-2.5 py-1 text-[10px] font-medium text-[#6B625B]">Member since {new Date(customer.joinedAt).toLocaleDateString('en-IN', {month:'short', year:'numeric'})}</span>
                   </div>
                 </div>
-                <div className="flex flex-wrap gap-2 sm:justify-end">
-                  <button type="button" onClick={() => { setProfName(customer.name); setProfMobile(customer.mobile); setProfEmail(customer.email); setEditingProfile(!editingProfile); }} className="px-3.5 py-2 rounded-xl border border-[#D6CFC7] text-xs font-semibold text-[#1C1917] hover:border-[#881337] flex items-center gap-2 cursor-pointer">
+                <div className="w-full sm:w-auto flex flex-col min-[380px]:flex-row flex-wrap gap-2 sm:justify-end">
+                  <button type="button" onClick={() => { setProfName(customer.name); setProfMobile(customer.mobile); setProfEmail(customer.email); setEditingProfile(!editingProfile); }} className="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl border border-[#D6CFC7] text-xs font-semibold text-[#1C1917] hover:border-[#881337] flex items-center gap-2 cursor-pointer">
                     <Edit3 className="w-3.5 h-3.5" /> Edit profile
                   </button>
-                  <button type="button" onClick={() => setAuthModal('login')} className="px-3.5 py-2 rounded-xl bg-[#1C1917] text-white text-xs font-semibold hover:bg-[#881337] flex items-center gap-2 cursor-pointer">
+                  <button type="button" onClick={() => setAuthModal('login')} className="w-full sm:w-auto justify-center px-3.5 py-2.5 rounded-xl bg-[#1C1917] text-white text-xs font-semibold hover:bg-[#881337] flex items-center gap-2 cursor-pointer">
                     <LogIn className="w-3.5 h-3.5" /> Switch account
                   </button>
                 </div>
               </div>
             </header>
 
-            <div className="grid grid-cols-1 xl:grid-cols-12 gap-5">
+            <div className="w-full min-w-0 grid grid-cols-1 xl:grid-cols-12 gap-4 sm:gap-5">
               {/* Personal information and address book */}
               <div className="xl:col-span-7 space-y-5 min-w-0">
                 <section className="bg-white border border-[#E7E2DC] rounded-2xl p-4 sm:p-5 space-y-4">
