@@ -1278,7 +1278,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
                               {currentStepIndex >= 0 ? `${currentStepIndex + 1} of ${ORDER_TRACKING_STEPS.length} stages` : 'Processing'}
                             </span>
                           </div>
-                          <ol className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                          <ol className={`grid gap-2.5 ${isMobile ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3'}`}>
                             {ORDER_TRACKING_STEPS.map((step, idx) => {
                               const done = currentStepIndex >= idx;
                               const current = currentStepIndex === idx;
@@ -1361,7 +1361,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
           <section className="space-y-5 sm:space-y-6">
             <header className="rounded-2xl bg-white border border-[#E7E2DC] overflow-hidden">
               <div className="h-2 bg-gradient-to-r from-[#881337] via-[#B76E79] to-[#E8C9CF]" />
-              <div className="p-4 sm:p-6 flex flex-col sm:flex-row sm:items-center gap-4">
+              <div className={`p-4 sm:p-6 flex gap-4 ${isMobile ? 'flex-col items-stretch' : 'flex-col sm:flex-row sm:items-center'}`}>
                 <div className="w-16 h-16 rounded-2xl bg-[#F8E9ED] border border-[#EAD3DA] flex items-center justify-center shrink-0">
                   <User className="w-8 h-8 text-[#881337]" />
                 </div>
