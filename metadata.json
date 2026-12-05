@@ -1,0 +1,6 @@
+{
+  "name": "Velvet & Bloom — Beauty Parlour E-Commerce & Management System",
+  "description": "Integrated Beauty Parlour E-Commerce & Management ecosystem with Customer App & Website, Seller Portal, Delivery Partner App & Website, and Super Admin Console.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
