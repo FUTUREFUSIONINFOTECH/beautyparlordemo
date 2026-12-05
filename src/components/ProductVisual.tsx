@@ -1,6 +1,7 @@
-import {useState} from 'react';
-import {Sparkles} from 'lucide-react';
-import {resolveImageUrl} from '../utils/imageUrl';
+
+import { useState } from 'react';
+import { Sparkles } from 'lucide-react';
+import { resolveImageUrl } from '../utils/imageUrl';
 
 interface ProductVisualProps {
   imageUrl?: string;
@@ -19,7 +20,10 @@ export function ProductVisual({
 }: ProductVisualProps) {
   const [imgFailed, setImgFailed] = useState(false);
 
-  if (imageUrl && !imgFailed) {
+  // Convert the stored image path into a valid production URL.
+  const resolvedImageUrl = resolveImageUrl(imageUrl);
+
+  if (resolvedImageUrl && !imgFailed) {
     return (
       <img
         src={resolvedImageUrl}
@@ -31,7 +35,7 @@ export function ProductVisual({
     );
   }
 
-  // Editorial studio fallback card for items beyond generated image slots
+  // Editorial studio fallback card
   return (
     <div
       className={`${className} bg-[#EFEAE4] flex flex-col items-center justify-center p-4 text-center relative overflow-hidden`}
@@ -49,13 +53,19 @@ export function ProductVisual({
         <path d="M35 12h10" />
         <circle cx="40" cy="44" r="6" />
       </svg>
+
       <p className="text-[11px] uppercase tracking-[0.14em] text-[#78716C] font-medium truncate max-w-full">
         {brand || category || 'Atelier Edition'}
       </p>
+
       <p className="font-serif text-xs text-[#292524] mt-0.5 line-clamp-2 max-w-[160px]">
         {name}
       </p>
-      <Sparkles className="w-3 h-3 text-[#881337]/30 absolute top-3 right-3" aria-hidden="true" />
+
+      <Sparkles
+        className="w-3 h-3 text-[#881337]/30 absolute top-3 right-3"
+        aria-hidden="true"
+      />
     </div>
   );
 }
