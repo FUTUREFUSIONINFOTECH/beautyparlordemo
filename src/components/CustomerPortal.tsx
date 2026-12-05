@@ -109,6 +109,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
   // Modals: Return, Address, Auth/Register/Forgot, Edit Profile, Notifications
   const [returnOrder, setReturnOrder] = useState<Order | null>(null);
   const [returnType, setReturnType] = useState<'Return' | 'Exchange'>('Return');
+  const [selectedReturnProductId, setSelectedReturnProductId] = useState('');
   const [returnReason, setReturnReason] = useState('Damaged packaging / seal broken');
   const [returnProofName, setReturnProofName] = useState('photo_proof_seal.jpg');
 
@@ -403,7 +404,8 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
   const handleSubmitReturn = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!returnOrder) return;
-    const item = returnOrder.items[0];
+    const item = returnOrder.items.find((entry) => entry.productId === selectedReturnProductId) || returnOrder.items[0];
+    if (!item) return;
     const res = await apiPost('/api/returns', {
       orderId: returnOrder.id,
       productId: item.productId,
@@ -1209,14 +1211,14 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
               const existingReturn = customerReturns.find((item) => item.orderId === order.id);
               return (
                 <div className="space-y-4">
-                  <button type="button" onClick={() => setSelectedTrackingOrderId(null)} className="inline-flex items-center gap-2 text-sm font-semibold text-[#881337] hover:text-[#5F102D] cursor-pointer">
+                  <button type="button" onClick={() => setSelectedTrackingOrderId(null)} className="inline-flex items-center gap-2 text-xs sm:text-sm font-semibold text-[#881337] hover:text-[#5F102D] cursor-pointer">
                     <ChevronRight className="w-4 h-4 rotate-180" /> Back to my orders
                   </button>
-                  <div className="rounded-2xl border border-[#E7E2DC] bg-white p-4 sm:p-6 space-y-5">
+                  <div className="rounded-2xl border border-[#E7E2DC] bg-white p-3 sm:p-6 space-y-4 sm:space-y-5">
                     <div className="flex flex-wrap items-start justify-between gap-3 border-b border-[#F1ECE6] pb-4">
                       <div className="min-w-0">
                         <p className="text-[10px] uppercase tracking-[0.16em] text-[#881337] font-semibold">Order tracking</p>
-                        <h2 className="font-serif text-2xl font-semibold mt-1">{order.id}</h2>
+                        <h2 className={`${isMobile ? "text-lg" : "text-2xl"} font-serif font-semibold mt-1 break-words`}>{order.id}</h2>
                         <p className="text-xs text-[#78716C] mt-1">Placed on {new Date(order.createdAt).toLocaleDateString('en-IN')}</p>
                       </div>
                       <span className="rounded-full bg-[#FCE7EF] px-3 py-1.5 text-xs font-semibold text-[#881337]">{order.status}</span>
@@ -1229,7 +1231,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
 
                     <section className="rounded-2xl border border-[#EFE7E1] bg-[#FCFAF8] p-4 sm:p-5 space-y-4">
                       <div className="flex items-center justify-between gap-2">
-                        <div><h3 className="text-base font-semibold">Delivery journey</h3><p className="text-xs text-[#78716C] mt-0.5">Your order progress, step by step</p></div>
+                        <div><h3 className={`${isMobile ? "text-sm" : "text-base"} font-semibold`}>Delivery journey</h3><p className="text-xs text-[#78716C] mt-0.5">Your order progress, step by step</p></div>
                         {order.status !== 'Cancelled' && <span className="rounded-full bg-[#FCE7EF] px-3 py-1 text-[10px] font-semibold text-[#881337]">{currentStepIndex >= 0 ? `${currentStepIndex + 1}/${ORDER_TRACKING_STEPS.length} completed` : 'Processing'}</span>}
                       </div>
                       {order.status === 'Cancelled' ? (
@@ -1242,7 +1244,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
                             return (
                               <li key={step} className={`relative flex items-start gap-3 rounded-xl border p-3 ${current ? 'border-[#881337] bg-white shadow-sm' : done ? 'border-[#E9D3DC] bg-white' : 'border-[#EEE9E4] bg-white/60'}`}>
                                 <span className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold ${done ? 'bg-[#881337] text-white' : 'bg-[#EAE4DE] text-[#78716C]'}`}>{done ? <Check className="h-4 w-4" /> : idx + 1}</span>
-                                <span className="min-w-0 flex-1"><span className={`block text-sm font-semibold leading-snug ${done ? 'text-[#1C1917]' : 'text-[#8B8580]'}`}>{step}</span><span className={`mt-1 block text-xs ${current ? 'font-semibold text-[#881337]' : done ? 'text-[#78716C]' : 'text-[#A8A29E]'}`}>{current ? 'Current stage' : done ? 'Completed' : 'Upcoming'}</span></span>
+                                <span className="min-w-0 flex-1"><span className={`block ${isMobile ? "text-xs" : "text-sm"} font-semibold leading-snug ${done ? 'text-[#1C1917]' : 'text-[#8B8580]'}`}>{step}</span><span className={`mt-1 block ${isMobile ? "text-[10px]" : "text-xs"} ${current ? 'font-semibold text-[#881337]' : done ? 'text-[#78716C]' : 'text-[#A8A29E]'}`}>{current ? 'Current stage' : done ? 'Completed' : 'Upcoming'}</span></span>
                                 {current && <span className="mt-2 h-2 w-2 shrink-0 rounded-full bg-[#881337]" />}
                               </li>
                             );
@@ -1255,8 +1257,8 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
                       <h3 className="font-semibold text-sm">Items in this order</h3>
                       {order.items.map((item) => (
                         <div key={item.productId} className="flex items-center gap-3 rounded-xl border border-[#F0EBE6] p-3">
-                          <div className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#F4F0EB]"><ProductVisual imageUrl={item.imageUrl} name={item.productName} className="h-full w-full" /></div>
-                          <div className="min-w-0 flex-1"><p className="text-sm font-semibold">{item.productName}</p><p className="mt-0.5 text-xs text-[#78716C]">Qty {item.quantity} · {item.sellerName}</p></div>
+                          <div className="h-11 w-11 sm:h-14 sm:w-14 shrink-0 overflow-hidden rounded-lg bg-[#F4F0EB]"><ProductVisual imageUrl={item.imageUrl} name={item.productName} className="h-full w-full" /></div>
+                          <div className="min-w-0 flex-1"><p className={`${isMobile ? "text-xs" : "text-sm"} font-semibold`}>{item.productName}</p><p className="mt-0.5 text-xs text-[#78716C]">Qty {item.quantity} · {item.sellerName}</p></div>
                           <p className="shrink-0 text-sm font-semibold">₹{item.lineTotal.toLocaleString('en-IN')}</p>
                         </div>
                       ))}
@@ -1264,19 +1266,19 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
 
                     <section className="rounded-xl bg-[#FAF8F6] p-4 space-y-2">
                       <h3 className="text-sm font-semibold">Delivery information</h3>
-                      {order.deliveryPartnerName ? <p className="text-sm text-[#57534E]">Partner: <strong className="text-[#1C1917]">{order.deliveryPartnerName}</strong><br />{order.deliveryPartnerType} · {order.deliveryPartnerPhone}</p> : <p className="text-sm text-[#78716C]">Delivery partner assignment is pending.</p>}
+                      {order.deliveryPartnerName ? <p className={`${isMobile ? "text-xs" : "text-sm"} text-[#57534E]`}>Partner: <strong className="text-[#1C1917]">{order.deliveryPartnerName}</strong><br />{order.deliveryPartnerType} · {order.deliveryPartnerPhone}</p> : <p className="text-sm text-[#78716C]">Delivery partner assignment is pending.</p>}
                       {order.status === 'Out for Delivery' && <p className="text-sm text-[#57534E]">Delivery OTP: <strong className="font-mono text-[#881337]">{order.deliveryOtp}</strong></p>}
                     </section>
 
                     {existingReturn && <p className="rounded-xl bg-[#FCE7EF] p-3 text-xs font-medium text-[#881337]">{existingReturn.requestType} {existingReturn.id}: {existingReturn.status} · Refund: {existingReturn.refundStatus}</p>}
-                    {order.status === 'Delivered' && !existingReturn && <button type="button" onClick={() => setReturnOrder(order)} className="w-full rounded-xl border border-[#D6CFC7] px-4 py-3 text-sm font-semibold text-[#881337] hover:border-[#881337] cursor-pointer"><RotateCcw className="mr-2 inline h-4 w-4" /> Return / Exchange</button>}
+                    {order.status === 'Delivered' && !existingReturn && <button type="button" onClick={() => { setReturnType('Return'); setSelectedReturnProductId(order.items[0]?.productId || ''); setReturnOrder(order); }} className="w-full rounded-xl border border-[#D6CFC7] px-4 py-3 text-sm font-semibold text-[#881337] hover:border-[#881337] cursor-pointer"><RotateCcw className="mr-2 inline h-4 w-4" /> Return / Exchange</button>}
                   </div>
                 </div>
               );
             })() : (
               <>
                 <div>
-                  <h2 className="font-serif text-2xl font-semibold text-[#1C1917]">My Orders</h2>
+                  <h2 className="font-serif text-xl sm:text-2xl font-semibold text-[#1C1917]">My Orders</h2>
                   <p className="mt-1 text-xs text-[#78716C]">View your purchases and open an order to see its delivery progress.</p>
                 </div>
                 {customerOrders.length === 0 ? (
@@ -1311,7 +1313,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
                           </div>
                           <div className="flex flex-wrap gap-2">
                             {order.status === 'Order Placed' && <button type="button" onClick={() => updateOrderStatus(order.id, 'Cancelled', customer.name, 'customer')} className="rounded-lg border border-[#FCA5A5] px-3 py-2 text-xs font-medium text-[#DC2626] hover:bg-[#FEF2F2] cursor-pointer">Cancel order</button>}
-                            {order.status === 'Delivered' && !existingReturn && <button type="button" onClick={() => setReturnOrder(order)} className="rounded-lg border border-[#D6CFC7] px-3 py-2 text-xs font-medium text-[#57534E] hover:border-[#881337] cursor-pointer">Return / Exchange</button>}
+                            {order.status === 'Delivered' && !existingReturn && <button type="button" onClick={() => { setReturnType('Return'); setSelectedReturnProductId(order.items[0]?.productId || ''); setReturnOrder(order); }} className="rounded-lg border border-[#D6CFC7] px-3 py-2 text-xs font-medium text-[#57534E] hover:border-[#881337] cursor-pointer">Return / Exchange</button>}
                             {existingReturn && <span className="self-center text-[11px] font-medium text-[#881337]">{existingReturn.requestType} request: {existingReturn.status}</span>}
                           </div>
                         </article>
@@ -1335,7 +1337,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
                 </div>
                 <div className="w-full min-w-0 flex-1">
                   <p className="text-[10px] uppercase tracking-[0.18em] font-semibold text-[#881337]">My account</p>
-                  <h2 className="font-serif text-2xl sm:text-3xl font-semibold text-[#1C1917] mt-1">Hello, {customer.name.split(' ')[0]}</h2>
+                  <h2 className="font-serif text-xl sm:text-3xl font-semibold text-[#1C1917] mt-1">Hello, {customer.name.split(' ')[0]}</h2>
                   <p className="text-xs text-[#78716C] mt-1 break-words">Manage your personal details, delivery addresses and support requests.</p>
                   <div className="flex flex-wrap gap-2 mt-3">
                     <span className="inline-flex items-center gap-1 rounded-full bg-[#F1F7F1] px-2.5 py-1 text-[10px] font-medium text-[#356B43]"><Check className="w-3 h-3" /> OTP verified</span>
@@ -1405,6 +1407,17 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
                 <section className="bg-white border border-[#E7E2DC] rounded-2xl p-4 sm:p-5 space-y-4">
                   <div className="flex items-center gap-3"><span className="w-10 h-10 rounded-xl bg-[#F8E9ED] text-[#881337] flex items-center justify-center"><LifeBuoy className="w-5 h-5" /></span><div><h3 className="font-serif text-lg font-semibold text-[#1C1917]">Customer care</h3><p className="text-[11px] text-[#78716C]">We are here to help with your orders</p></div></div>
                   <button type="button" onClick={() => setAuthModal('forgot')} className="w-full p-3 rounded-xl border border-[#E7E2DC] flex items-center justify-between text-left hover:border-[#881337] cursor-pointer"><span className="flex items-center gap-2 text-xs font-medium"><KeyRound className="w-4 h-4 text-[#881337]" /> Reset password</span><ChevronRight className="w-4 h-4 text-[#A8A29E]" /></button>
+                  <div className="rounded-xl border border-[#E7E2DC] bg-[#FCFAF8] p-3 space-y-2.5">
+                    <div><p className="text-xs font-semibold text-[#1C1917]">Product exchange</p><p className="mt-0.5 text-[11px] text-[#78716C]">Choose a delivered order to request an exchange. The seller and Super Admin will review it.</p></div>
+                    {customerOrders.filter((order) => order.status === 'Delivered' && !customerReturns.some((request) => request.orderId === order.id)).length === 0 ? (
+                      <p className="rounded-lg bg-white p-3 text-[11px] text-[#78716C]">No eligible delivered orders available for exchange.</p>
+                    ) : customerOrders.filter((order) => order.status === 'Delivered' && !customerReturns.some((request) => request.orderId === order.id)).map((order) => (
+                      <div key={order.id} className="flex flex-col gap-2 rounded-lg bg-white border border-[#F0EBE6] p-3 sm:flex-row sm:items-center sm:justify-between">
+                        <div className="min-w-0"><p className="text-[11px] font-semibold text-[#1C1917]">{order.id}</p><p className="text-[10px] text-[#78716C] truncate">{order.items.map((item) => item.productName).join(', ')}</p></div>
+                        <button type="button" onClick={() => { setReturnType('Exchange'); setSelectedReturnProductId(order.items[0]?.productId || ''); setReturnOrder(order); }} className="w-full sm:w-auto shrink-0 rounded-lg bg-[#881337] px-3 py-2 text-[11px] font-semibold text-white hover:bg-[#6F1233] cursor-pointer">Request exchange</button>
+                      </div>
+                    ))}
+                  </div>
                   <form onSubmit={handleSubmitTicket} className="space-y-2.5"><input type="text" required placeholder="Subject (e.g. Delivery delay, product query)" value={ticketSubject} onChange={(e) => setTicketSubject(e.target.value)} className="w-full px-3 py-2.5 bg-[#FAF8F6] border border-[#D6CFC7] rounded-lg text-xs" /><textarea rows={4} required placeholder="Describe your issue or inquiry..." value={ticketMessage} onChange={(e) => setTicketMessage(e.target.value)} className="w-full px-3 py-2.5 bg-[#FAF8F6] border border-[#D6CFC7] rounded-lg text-xs resize-y" /><button type="submit" className="w-full px-4 py-2.5 rounded-lg bg-[#881337] text-white text-xs font-semibold hover:bg-[#9D174D] cursor-pointer">Submit support request</button></form>
                 </section>
                 <section className="bg-white border border-[#E7E2DC] rounded-2xl p-4 sm:p-5 space-y-3"><div><h3 className="font-serif text-lg font-semibold text-[#1C1917]">Your support tickets</h3><p className="text-[11px] text-[#78716C] mt-0.5">Track your submitted questions and complaints</p></div>
@@ -1944,7 +1957,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
           <form
             onSubmit={handleSubmitReturn}
-            className="bg-white rounded-2xl max-w-md w-full p-5 border border-[#E7E2DC] shadow-2xl space-y-4"
+            className="bg-white rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 border border-[#E7E2DC] shadow-2xl space-y-3 sm:space-y-4"
           >
             <div className="flex items-center justify-between">
               <h3 className="font-serif text-lg font-semibold">Return / Exchange Request</h3>
@@ -1956,9 +1969,15 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <p className="text-xs text-[#78716C]">
-              Order {returnOrder.id} · {returnOrder.items[0]?.productName}
-            </p>
+            <p className="text-xs text-[#78716C]">Order {returnOrder.id} · Select the item you want to {returnType.toLowerCase()}</p>
+            {returnOrder.items.length > 1 && (
+              <div>
+                <label className="mb-1 block text-xs font-medium text-[#57534E]">Order item</label>
+                <select value={selectedReturnProductId || returnOrder.items[0]?.productId || ''} onChange={(e) => setSelectedReturnProductId(e.target.value)} className="w-full rounded-lg border border-[#D6CFC7] bg-white px-3 py-2.5 text-xs">
+                  {returnOrder.items.map((item) => <option key={item.productId} value={item.productId}>{item.productName} · Qty {item.quantity}</option>)}
+                </select>
+              </div>
+            )}
             <div className="grid grid-cols-2 gap-2">
               {(['Return', 'Exchange'] as const).map((t) => (
                 <button
@@ -2014,7 +2033,7 @@ export function CustomerPortal({mode}: {mode: DeviceMode}) {
       {/* CUSTOMER AUTH MODAL (REGISTER OTP / LOGIN / FORGOT PASSWORD) */}
       {authModal !== 'none' && (
         <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-md w-full p-5 border border-[#E7E2DC] shadow-2xl space-y-4">
+          <div className="bg-white rounded-2xl max-w-md w-full max-h-[90dvh] overflow-y-auto p-4 sm:p-5 border border-[#E7E2DC] shadow-2xl space-y-3 sm:space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="font-serif text-lg font-semibold">
                 {authModal === 'register'

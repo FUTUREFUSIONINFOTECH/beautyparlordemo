@@ -697,8 +697,10 @@ export function SuperAdminPortal() {
         {/* RETURNS & REFUNDS */}
         {section === 'returns' && (
           <div className="space-y-4">
-            {state.returns.map((r) => (
-              <div key={r.id} className="bg-white border border-[#E2E8F0] rounded-xl p-5 flex flex-wrap items-center justify-between gap-4 text-xs">
+            {state.returns.length === 0 ? (
+              <div className="rounded-xl border border-[#E2E8F0] bg-white p-6 text-center text-xs text-[#64748B]">No return or exchange requests yet.</div>
+            ) : state.returns.map((r) => (
+              <div key={r.id} className="bg-white border border-[#E2E8F0] rounded-xl p-3 sm:p-5 flex flex-col sm:flex-row sm:flex-wrap items-start sm:items-center justify-between gap-3 sm:gap-4 text-[11px] sm:text-xs">
                 <div className="space-y-1">
                   <p className="font-mono font-semibold text-[#0F172A]">
                     {r.id} · {r.requestType} · Order {r.orderId}
@@ -735,21 +737,33 @@ export function SuperAdminPortal() {
                       Assign Return Pickup ({approvedPartners[0].fullName})
                     </button>
                   )}
-                  {r.refundStatus !== 'Completed' && (
+                  {r.requestType === 'Return' && r.refundStatus !== 'Completed' && (
                     <button
                       type="button"
-                      onClick={() =>
-                        apiPatch(`/api/returns/${r.id}`, {
-                          status: r.requestType === 'Return' ? 'Refunded' : 'Exchanged',
-                          refundStatus: 'Completed',
-                          actor: 'Super Admin',
-                          role: 'admin',
-                        })
-                      }
+                      onClick={() => apiPatch(`/api/returns/${r.id}`, {
+                        status: 'Refunded',
+                        refundStatus: 'Completed',
+                        actor: 'Super Admin',
+                        role: 'admin',
+                      })}
                       className="px-3 py-1.5 rounded bg-[#881337] text-white font-medium flex items-center gap-1 cursor-pointer"
                     >
                       <Check className="w-3.5 h-3.5" />
-                      <span>Initiate Gateway Refund</span>
+                      <span>Complete refund</span>
+                    </button>
+                  )}
+                  {r.requestType === 'Exchange' && r.status === 'Collected & Inspected' && (
+                    <button
+                      type="button"
+                      onClick={() => apiPatch(`/api/returns/${r.id}`, {
+                        status: 'Exchanged',
+                        actor: 'Super Admin',
+                        role: 'admin',
+                      })}
+                      className="px-3 py-1.5 rounded bg-[#881337] text-white font-medium flex items-center gap-1 cursor-pointer"
+                    >
+                      <Check className="w-3.5 h-3.5" />
+                      <span>Complete exchange</span>
                     </button>
                   )}
                 </div>
